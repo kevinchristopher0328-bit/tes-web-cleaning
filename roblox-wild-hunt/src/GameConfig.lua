@@ -29,12 +29,13 @@ for index, rarity in ipairs(Config.Rarities) do
 end
 
 -- Species. BaseIncome = coins per second at Common rarity and size 1.0. BaseWeight is in kg.
+-- ModelLength = length in studs of the imported 3D model at size 1.0.
 Config.Species = {
-	Rabbit = { BaseIncome = 1, BaseWeight = 2,   Speed = 9 },
-	Fox    = { BaseIncome = 2, BaseWeight = 7,   Speed = 11 },
-	Deer   = { BaseIncome = 3, BaseWeight = 70,  Speed = 10 },
-	Boar   = { BaseIncome = 4, BaseWeight = 90,  Speed = 7 },
-	Bear   = { BaseIncome = 6, BaseWeight = 300, Speed = 5 },
+	Rabbit = { BaseIncome = 1, BaseWeight = 2,   Speed = 9, ModelLength = 3.4 },
+	Fox    = { BaseIncome = 2, BaseWeight = 7,   Speed = 11, ModelLength = 5.5 },
+	Deer   = { BaseIncome = 3, BaseWeight = 70,  Speed = 10, ModelLength = 5.6 },
+	Boar   = { BaseIncome = 4, BaseWeight = 90,  Speed = 7, ModelLength = 5.4 },
+	Bear   = { BaseIncome = 6, BaseWeight = 300, Speed = 5, ModelLength = 6.8 },
 }
 Config.SpeciesOrder = { "Rabbit", "Fox", "Deer", "Boar", "Bear" }
 
@@ -60,12 +61,15 @@ Config.BasePlots = {         -- one personal base per player (so max 6 players p
 }
 
 -- Rifles. Range is in studs, Cooldown in seconds between shots.
+-- ModelLength = length in studs of the imported 3D model. Grip = where the hand holds it, as a
+-- fraction of the model's size from its centre (Y: up is positive, Z: towards the stock is positive).
+-- MuzzleY = height of the barrel, as the same kind of fraction (the bullet trail starts there).
 Config.Rifles = {
-	{ Level = 1, Name = "Rusty Rifle",  Price = 0,      Range = 160, Cooldown = 1.0, Color = Color3.fromRGB(120, 120, 120) },
-	{ Level = 2, Name = "Ranger Rifle", Price = 300,    Range = 200, Cooldown = 0.9, Color = Color3.fromRGB(70, 155, 255) },
-	{ Level = 3, Name = "Hunter Rifle", Price = 3000,   Range = 240, Cooldown = 0.8, Color = Color3.fromRGB(185, 95, 255) },
-	{ Level = 4, Name = "Golden Rifle", Price = 30000,  Range = 280, Cooldown = 0.7, Color = Color3.fromRGB(255, 190, 40) },
-	{ Level = 5, Name = "Mythic Rifle", Price = 250000, Range = 320, Cooldown = 0.6, Color = Color3.fromRGB(255, 60, 125) },
+	{ Level = 1, Name = "Rusty Rifle",  Price = 0,      Range = 160, Cooldown = 1.0, Color = Color3.fromRGB(120, 120, 120), ModelLength = 4.6, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
+	{ Level = 2, Name = "Ranger Rifle", Price = 300,    Range = 200, Cooldown = 0.9, Color = Color3.fromRGB(70, 155, 255), ModelLength = 4.8, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
+	{ Level = 3, Name = "Hunter Rifle", Price = 3000,   Range = 240, Cooldown = 0.8, Color = Color3.fromRGB(185, 95, 255), ModelLength = 5, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
+	{ Level = 4, Name = "Golden Rifle", Price = 30000,  Range = 280, Cooldown = 0.7, Color = Color3.fromRGB(255, 190, 40), ModelLength = 5.2, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
+	{ Level = 5, Name = "Mythic Rifle", Price = 250000, Range = 320, Cooldown = 0.6, Color = Color3.fromRGB(255, 60, 125), ModelLength = 5.4, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
 }
 
 -- Picks a random rarity using the weights above.

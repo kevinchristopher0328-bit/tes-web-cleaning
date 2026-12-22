@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ga
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local AnimalSpawner = require(script.Parent:WaitForChild("AnimalSpawner"))
 local Remotes = require(script.Parent:WaitForChild("Remotes"))
+local ModelLibrary = require(script.Parent:WaitForChild("ModelLibrary"))
 
 local RifleService = {}
 
@@ -33,6 +34,39 @@ local function weldedPart(tool, handle, name, size, offset, color, material)
 	return part
 end
 
+-- Rifle made from an imported 3D model. The Handle is an invisible part in the
+-- hand, and "Barrel" an invisible part whose front marks the muzzle (the client
+-- draws the bullet trail from there). Returns false if it wasn't imported.
+local function buildMeshRifle(tool, info)
+	local mesh, turn, size = ModelLibrary.get("Rifle" .. info.Level, info.ModelLength)
+	if not mesh then
+		return false
+	end
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.3, 0.3, 0.3)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.CFrame = CFrame.new()
+	handle.Parent = tool
+
+	local center = CFrame.new(-size * info.Grip)
+	mesh.Name = "Mesh"
+	mesh.CFrame = center * turn
+	mesh.Anchored = false
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = handle
+	weld.Part1 = mesh
+	weld.Parent = mesh
+	mesh.Parent = tool
+
+	local barrel = weldedPart(tool, handle, "Barrel", Vector3.new(0.1, 0.1, 0.2),
+		center * CFrame.new(0, size.Y * info.MuzzleY, -size.Z / 2 + 0.1), info.Color, Enum.Material.Metal)
+	barrel.Transparency = 1
+	return true
+end
+
 local function buildRifle(level)
 	local info = Config.Rifles[level]
 	local tool = Instance.new("Tool")
@@ -41,6 +75,13 @@ local function buildRifle(level)
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
 	tool:SetAttribute("Level", level)
+	-- Hold it a little in front of the hand. If it looks wrong on your
+	-- character, tweak these numbers.
+	tool.Grip = CFrame.new(0, -0.3, 0.4)
+	if buildMeshRifle(tool, info) then
+		tool.Grip = CFrame.new()
+		return tool
+	end
 
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
@@ -55,9 +96,6 @@ local function buildRifle(level)
 	weldedPart(tool, handle, "Barrel", Vector3.new(0.25, 0.25, 3), CFrame.new(0, 0.2, -2.2), info.Color, Enum.Material.Metal)
 	weldedPart(tool, handle, "Scope", Vector3.new(0.3, 0.3, 1), CFrame.new(0, 0.55, -0.6), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
 
-	-- Hold it a little in front of the hand. If it looks wrong on your
-	-- character, tweak these numbers.
-	tool.Grip = CFrame.new(0, -0.3, 0.4)
 	return tool
 end
 

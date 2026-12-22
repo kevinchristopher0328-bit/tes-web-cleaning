@@ -121,12 +121,15 @@ local function updateMovement(deltaTime)
 			info.Target = randomPointInZone(Config.Zones[info.Zone])
 		end
 
-		-- Small hop while walking
-		local hop = 0
+		-- Small hop and waddle while walking
+		local hop, pitch, roll = 0, 0, 0
 		if info.Target then
-			hop = math.abs(math.sin(now * info.Speed * 0.9)) * 0.35 * info.Size
+			local step = now * info.Speed * 0.9
+			hop = math.abs(math.sin(step)) * 0.35 * info.Size
+			pitch = math.sin(step * 2) * 0.05
+			roll = math.sin(step) * 0.06
 		end
-		info.Body.CFrame = CFrame.new(info.Position + Vector3.new(0, info.GroundOffset + hop, 0)) * CFrame.Angles(0, info.Heading, 0)
+		info.Body.CFrame = CFrame.new(info.Position + Vector3.new(0, info.GroundOffset + hop, 0)) * CFrame.Angles(0, info.Heading, 0) * CFrame.Angles(pitch, 0, roll)
 	end
 end
 

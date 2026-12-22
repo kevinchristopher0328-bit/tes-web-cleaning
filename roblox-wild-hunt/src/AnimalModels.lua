@@ -1,11 +1,14 @@
 -- AnimalModels (ModuleScript)
 -- Location: ServerScriptService > Server > AnimalModels
--- Builds blocky low-poly animals out of Parts, so you don't need any models.
+-- Builds the animals. Uses the imported 3D models when they exist (see ModelLibrary),
+-- otherwise blocky low-poly animals made of Parts.
 -- Each animal faces -Z (its head is at the front).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
+
+local ModelLibrary = require(script.Parent:WaitForChild("ModelLibrary"))
 
 local AnimalModels = {}
 
@@ -89,17 +92,42 @@ local function addPart(model, name, size, cframe, color)
 	return part
 end
 
--- Returns: model, groundOffset (how high the Body's centre must be above the ground).
--- movable = true for wild animals (welded so moving the Body moves everything,
--- plus a big invisible hitbox that is easy to hit on mobile).
-function AnimalModels.build(speciesName, rarityName, scale, movable)
-	local spec = SPECS[speciesName]
-	local rarity = Config.RarityByName[rarityName]
-	assert(spec and rarity, "Unknown animal: " .. tostring(speciesName) .. " / " .. tostring(rarityName))
+-- Builds the animal from an imported 3D model. "Body" and "Head" stay as invisible
+-- parts, because the other scripts move the Body and hang name tags on the Head.
+-- Returns nil if that model wasn't imported.
+local function buildFromMesh(model, speciesName, rarity)
+	local mesh, turn, size = ModelLibrary.get(speciesName, Config.Species[speciesName].ModelLength)
+	if not mesh then
+		return nil
+	end
+	local bodyY = size.Y / 2
+	local bodyCFrame = CFrame.new(0, bodyY, 0)
+	local body = addPart(model, "Body", Vector3.new(1, 1, 1), bodyCFrame, Color3.new(1, 1, 1))
+	body.Transparency = 1
+	body.CastShadow = false
+	local head = addPart(model, "Head", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, size.Y - 0.25, -size.Z * 0.35), Color3.new(1, 1, 1))
+	head.Transparency = 1
+	head.CastShadow = false
 
-	local model = Instance.new("Model")
-	model.Name = speciesName
+	mesh.Name = "Mesh"
+	mesh.CFrame = bodyCFrame * turn
+	mesh.Parent = model
 
+	-- Legendary and Mythic animals get tinted and outlined with their rarity colour
+	if rarity.Order >= 5 then
+		local highlight = Instance.new("Highlight")
+		highlight.FillColor = rarity.Color
+		highlight.FillTransparency = rarity.Order >= 6 and 0.4 or 0.6
+		highlight.OutlineColor = rarity.Color
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded -- not visible through trees
+		highlight.Adornee = mesh
+		highlight.Parent = model
+	end
+	return body, bodyY
+end
+
+-- Builds the blocky version. Returns: body, height of its centre above the ground.
+local function buildFromParts(model, spec, rarity)
 	-- Legendary and Mythic animals get tinted with their rarity colour
 	local main = spec.Main
 	if rarity.Order >= 5 then
@@ -146,6 +174,26 @@ function AnimalModels.build(speciesName, rarityName, scale, movable)
 		addPart(model, "Detail", extra.Size, origin * CFrame.new(extra.Offset), colorOf(extra.Color))
 	end
 
+	return body, bodyY
+end
+
+-- Returns: model, groundOffset (how high the Body's centre must be above the ground).
+-- movable = true for wild animals (welded so moving the Body moves everything,
+-- plus a big invisible hitbox that is easy to hit on mobile).
+function AnimalModels.build(speciesName, rarityName, scale, movable)
+	local spec = SPECS[speciesName]
+	local rarity = Config.RarityByName[rarityName]
+	assert(spec and rarity, "Unknown animal: " .. tostring(speciesName) .. " / " .. tostring(rarityName))
+
+	local model = Instance.new("Model")
+	model.Name = speciesName
+
+	local body, bodyY = buildFromMesh(model, speciesName, rarity)
+	local isMesh = body ~= nil
+	if not isMesh then
+		body, bodyY = buildFromParts(model, spec, rarity)
+	end
+
 	-- Rarity effects
 	if rarity.Order >= 3 then -- Rare+: coloured glow
 		local light = Instance.new("PointLight")
@@ -159,7 +207,7 @@ function AnimalModels.build(speciesName, rarityName, scale, movable)
 		sparkles.SparkleColor = rarity.Color
 		sparkles.Parent = body
 	end
-	if rarity.Order >= 6 then -- Mythic: glowing body
+	if rarity.Order >= 6 and not isMesh then -- Mythic: glowing body
 		body.Material = Enum.Material.Neon
 	end
 
