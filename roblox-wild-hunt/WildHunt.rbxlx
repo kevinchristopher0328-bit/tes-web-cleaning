@@ -29,12 +29,13 @@ for index, rarity in ipairs(Config.Rarities) do
 end
 
 -- Species. BaseIncome = coins per second at Common rarity and size 1.0. BaseWeight is in kg.
+-- ModelLength = length in studs of the imported 3D model at size 1.0.
 Config.Species = {
-	Rabbit = { BaseIncome = 1, BaseWeight = 2,   Speed = 9 },
-	Fox    = { BaseIncome = 2, BaseWeight = 7,   Speed = 11 },
-	Deer   = { BaseIncome = 3, BaseWeight = 70,  Speed = 10 },
-	Boar   = { BaseIncome = 4, BaseWeight = 90,  Speed = 7 },
-	Bear   = { BaseIncome = 6, BaseWeight = 300, Speed = 5 },
+	Rabbit = { BaseIncome = 1, BaseWeight = 2,   Speed = 9, ModelLength = 3.4 },
+	Fox    = { BaseIncome = 2, BaseWeight = 7,   Speed = 11, ModelLength = 5.5 },
+	Deer   = { BaseIncome = 3, BaseWeight = 70,  Speed = 10, ModelLength = 5.6 },
+	Boar   = { BaseIncome = 4, BaseWeight = 90,  Speed = 7, ModelLength = 5.4 },
+	Bear   = { BaseIncome = 6, BaseWeight = 300, Speed = 5, ModelLength = 6.8 },
 }
 Config.SpeciesOrder = { "Rabbit", "Fox", "Deer", "Boar", "Bear" }
 
@@ -60,12 +61,15 @@ Config.BasePlots = {         -- one personal base per player (so max 6 players p
 }
 
 -- Rifles. Range is in studs, Cooldown in seconds between shots.
+-- ModelLength = length in studs of the imported 3D model. Grip = where the hand holds it, as a
+-- fraction of the model's size from its centre (Y: up is positive, Z: towards the stock is positive).
+-- MuzzleY = height of the barrel, as the same kind of fraction (the bullet trail starts there).
 Config.Rifles = {
-	{ Level = 1, Name = "Rusty Rifle",  Price = 0,      Range = 160, Cooldown = 1.0, Color = Color3.fromRGB(120, 120, 120) },
-	{ Level = 2, Name = "Ranger Rifle", Price = 300,    Range = 200, Cooldown = 0.9, Color = Color3.fromRGB(70, 155, 255) },
-	{ Level = 3, Name = "Hunter Rifle", Price = 3000,   Range = 240, Cooldown = 0.8, Color = Color3.fromRGB(185, 95, 255) },
-	{ Level = 4, Name = "Golden Rifle", Price = 30000,  Range = 280, Cooldown = 0.7, Color = Color3.fromRGB(255, 190, 40) },
-	{ Level = 5, Name = "Mythic Rifle", Price = 250000, Range = 320, Cooldown = 0.6, Color = Color3.fromRGB(255, 60, 125) },
+	{ Level = 1, Name = "Rusty Rifle",  Price = 0,      Range = 160, Cooldown = 1.0, Color = Color3.fromRGB(120, 120, 120), ModelLength = 4.6, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 2, Name = "Ranger Rifle", Price = 300,    Range = 200, Cooldown = 0.9, Color = Color3.fromRGB(70, 155, 255), ModelLength = 4.8, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 3, Name = "Hunter Rifle", Price = 3000,   Range = 240, Cooldown = 0.8, Color = Color3.fromRGB(185, 95, 255), ModelLength = 5, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 4, Name = "Golden Rifle", Price = 30000,  Range = 280, Cooldown = 0.7, Color = Color3.fromRGB(255, 190, 40), ModelLength = 5.2, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 5, Name = "Mythic Rifle", Price = 250000, Range = 320, Cooldown = 0.6, Color = Color3.fromRGB(255, 60, 125), ModelLength = 5.4, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
 }
 
 -- Picks a random rarity using the weights above.
@@ -129,7 +133,7 @@ function Config.formatNumber(n)
 end
 
 return Config
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX0014"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0005"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Main (Script)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX0015"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0005"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Main (Script)
 -- Location: ServerScriptService > Main
 -- Starts every server module in the right order. Modules you haven't added yet
 -- are skipped with a warning, so you can test after every step of the guide.
@@ -148,7 +152,7 @@ for _, moduleName in ipairs(START_ORDER) do
 		warn("[Main] Not added yet (that's fine while you build): " .. moduleName)
 	end
 end
-]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX0013"><Properties><string name="Name">Server</string></Properties><Item class="ModuleScript" referent="RBX0006"><Properties><string name="Name">WorldBuilder</string><ProtectedString name="Source"><![CDATA[-- WorldBuilder (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX0014"><Properties><string name="Name">Server</string></Properties><Item class="ModuleScript" referent="RBX0006"><Properties><string name="Name">WorldBuilder</string><ProtectedString name="Source"><![CDATA[-- WorldBuilder (ModuleScript)
 -- Location: ServerScriptService > Server > WorldBuilder
 -- Builds the low-poly forest from code: ground, paths, trees, rocks, bushes,
 -- the five animal zones, invisible borders and lighting.
@@ -391,14 +395,135 @@ function WorldBuilder.start()
 end
 
 return WorldBuilder
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0007"><Properties><string name="Name">AnimalModels</string><ProtectedString name="Source"><![CDATA[-- AnimalModels (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0007"><Properties><string name="Name">ModelLibrary</string><ProtectedString name="Source"><![CDATA[-- ModelLibrary (ModuleScript)
+-- Location: ServerScriptService > Server > ModelLibrary
+-- Finds the 3D models you imported from WildHunt_Models.glb and gets them ready
+-- to use: correct size, correct direction, no collisions.
+-- If a model is missing the game keeps using the old blocky version of it, so
+-- nothing breaks before (or without) the import.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
+
+local ModelLibrary = {}
+
+local templates = nil -- [name] = { Part = MeshPart, Turn = CFrame }
+
+local function wantedNames()
+	local wanted = {}
+	for _, species in ipairs(Config.SpeciesOrder) do
+		wanted[species] = true
+	end
+	for _, rifle in ipairs(Config.Rifles) do
+		wanted["Rifle" .. rifle.Level] = true
+	end
+	return wanted
+end
+
+-- In WildHunt_Models.glb each animal stands straight in front of the rifle with
+-- the same number (Rabbit in front of Rifle1, Fox in front of Rifle2, ...), and
+-- everything faces the same way. So "rifle -> animal" is the forward direction,
+-- even if the importer or you turned the whole model around.
+local function findForward(parts)
+	for index, species in ipairs(Config.SpeciesOrder) do
+		local animal, rifle = parts[species], parts["Rifle" .. index]
+		if animal and rifle then
+			local delta = animal.Position - rifle.Position
+			local flat = Vector3.new(delta.X, 0, delta.Z)
+			if flat.Magnitude > 0.01 then
+				return flat.Unit
+			end
+		end
+	end
+	return Vector3.new(0, 0, -1)
+end
+
+local function load()
+	templates = {}
+	local wanted = wantedNames()
+	local parts = {}
+	for _, place in ipairs({ ServerStorage, ReplicatedStorage, Workspace }) do
+		for _, item in ipairs(place:GetDescendants()) do
+			if item:IsA("MeshPart") and wanted[item.Name] and not parts[item.Name] then
+				parts[item.Name] = item
+			end
+		end
+	end
+
+	local forward = findForward(parts)
+	local undoTurn = CFrame.lookAt(Vector3.zero, forward):Inverse()
+
+	local found, missing = 0, {}
+	local folder = Instance.new("Folder")
+	folder.Name = "ModelTemplates"
+	folder.Parent = ServerStorage
+	for name in pairs(wanted) do
+		local part = parts[name]
+		if part then
+			found += 1
+			templates[name] = { Part = part, Turn = undoTurn * part.CFrame.Rotation }
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanTouch = false
+			part.CanQuery = false -- shots hit the simple HitBox instead (faster)
+			part.Massless = true
+			part.Parent = folder -- also takes it out of the Workspace
+		else
+			table.insert(missing, name)
+		end
+	end
+
+	if found == 0 then
+		warn("[ModelLibrary] No imported 3D models found, using the blocky ones. Import WildHunt_Models.glb to upgrade.")
+	elseif #missing > 0 then
+		table.sort(missing)
+		warn("[ModelLibrary] Missing 3D models (using blocky ones): " .. table.concat(missing, ", "))
+	else
+		print("[ModelLibrary] All " .. found .. " 3D models loaded")
+	end
+end
+
+-- Returns a ready MeshPart plus its rotation, or nil if it wasn't imported.
+-- The model is resized so it is `length` studs long from front to back.
+-- Returns: part, turn (put it at position * turn to make it face -Z), size (as seen facing -Z)
+function ModelLibrary.get(name, length)
+	if not templates then
+		load()
+	end
+	local template = templates[name]
+	if not template then
+		return nil
+	end
+	local part = template.Part:Clone()
+	local turn = template.Turn
+	-- Work out how big the mesh is along each world axis once it faces -Z
+	local function facingSize()
+		local x, y, z = turn.XVector * part.Size.X, turn.YVector * part.Size.Y, turn.ZVector * part.Size.Z
+		return Vector3.new(
+			math.abs(x.X) + math.abs(y.X) + math.abs(z.X),
+			math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
+			math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z)
+		)
+	end
+	part.Size *= length / facingSize().Z
+	return part, turn, facingSize()
+end
+
+return ModelLibrary
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0008"><Properties><string name="Name">AnimalModels</string><ProtectedString name="Source"><![CDATA[-- AnimalModels (ModuleScript)
 -- Location: ServerScriptService > Server > AnimalModels
--- Builds blocky low-poly animals out of Parts, so you don't need any models.
+-- Builds the animals. Uses the imported 3D models when they exist (see ModelLibrary),
+-- otherwise blocky low-poly animals made of Parts.
 -- Each animal faces -Z (its head is at the front).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
+
+local ModelLibrary = require(script.Parent:WaitForChild("ModelLibrary"))
 
 local AnimalModels = {}
 
@@ -482,17 +607,42 @@ local function addPart(model, name, size, cframe, color)
 	return part
 end
 
--- Returns: model, groundOffset (how high the Body's centre must be above the ground).
--- movable = true for wild animals (welded so moving the Body moves everything,
--- plus a big invisible hitbox that is easy to hit on mobile).
-function AnimalModels.build(speciesName, rarityName, scale, movable)
-	local spec = SPECS[speciesName]
-	local rarity = Config.RarityByName[rarityName]
-	assert(spec and rarity, "Unknown animal: " .. tostring(speciesName) .. " / " .. tostring(rarityName))
+-- Builds the animal from an imported 3D model. "Body" and "Head" stay as invisible
+-- parts, because the other scripts move the Body and hang name tags on the Head.
+-- Returns nil if that model wasn't imported.
+local function buildFromMesh(model, speciesName, rarity)
+	local mesh, turn, size = ModelLibrary.get(speciesName, Config.Species[speciesName].ModelLength)
+	if not mesh then
+		return nil
+	end
+	local bodyY = size.Y / 2
+	local bodyCFrame = CFrame.new(0, bodyY, 0)
+	local body = addPart(model, "Body", Vector3.new(1, 1, 1), bodyCFrame, Color3.new(1, 1, 1))
+	body.Transparency = 1
+	body.CastShadow = false
+	local head = addPart(model, "Head", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, size.Y - 0.25, -size.Z * 0.35), Color3.new(1, 1, 1))
+	head.Transparency = 1
+	head.CastShadow = false
 
-	local model = Instance.new("Model")
-	model.Name = speciesName
+	mesh.Name = "Mesh"
+	mesh.CFrame = bodyCFrame * turn
+	mesh.Parent = model
 
+	-- Legendary and Mythic animals get tinted and outlined with their rarity colour
+	if rarity.Order >= 5 then
+		local highlight = Instance.new("Highlight")
+		highlight.FillColor = rarity.Color
+		highlight.FillTransparency = rarity.Order >= 6 and 0.4 or 0.6
+		highlight.OutlineColor = rarity.Color
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded -- not visible through trees
+		highlight.Adornee = mesh
+		highlight.Parent = model
+	end
+	return body, bodyY
+end
+
+-- Builds the blocky version. Returns: body, height of its centre above the ground.
+local function buildFromParts(model, spec, rarity)
 	-- Legendary and Mythic animals get tinted with their rarity colour
 	local main = spec.Main
 	if rarity.Order >= 5 then
@@ -539,6 +689,26 @@ function AnimalModels.build(speciesName, rarityName, scale, movable)
 		addPart(model, "Detail", extra.Size, origin * CFrame.new(extra.Offset), colorOf(extra.Color))
 	end
 
+	return body, bodyY
+end
+
+-- Returns: model, groundOffset (how high the Body's centre must be above the ground).
+-- movable = true for wild animals (welded so moving the Body moves everything,
+-- plus a big invisible hitbox that is easy to hit on mobile).
+function AnimalModels.build(speciesName, rarityName, scale, movable)
+	local spec = SPECS[speciesName]
+	local rarity = Config.RarityByName[rarityName]
+	assert(spec and rarity, "Unknown animal: " .. tostring(speciesName) .. " / " .. tostring(rarityName))
+
+	local model = Instance.new("Model")
+	model.Name = speciesName
+
+	local body, bodyY = buildFromMesh(model, speciesName, rarity)
+	local isMesh = body ~= nil
+	if not isMesh then
+		body, bodyY = buildFromParts(model, spec, rarity)
+	end
+
 	-- Rarity effects
 	if rarity.Order >= 3 then -- Rare+: coloured glow
 		local light = Instance.new("PointLight")
@@ -552,7 +722,7 @@ function AnimalModels.build(speciesName, rarityName, scale, movable)
 		sparkles.SparkleColor = rarity.Color
 		sparkles.Parent = body
 	end
-	if rarity.Order >= 6 then -- Mythic: glowing body
+	if rarity.Order >= 6 and not isMesh then -- Mythic: glowing body
 		body.Material = Enum.Material.Neon
 	end
 
@@ -584,7 +754,7 @@ function AnimalModels.build(speciesName, rarityName, scale, movable)
 end
 
 return AnimalModels
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0008"><Properties><string name="Name">AnimalSpawner</string><ProtectedString name="Source"><![CDATA[-- AnimalSpawner (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0009"><Properties><string name="Name">AnimalSpawner</string><ProtectedString name="Source"><![CDATA[-- AnimalSpawner (ModuleScript)
 -- Location: ServerScriptService > Server > AnimalSpawner
 -- Keeps each zone filled with animals, rolls their rarity and size,
 -- and moves them with a simple "walk to a random spot, pause, repeat" loop.
@@ -707,12 +877,15 @@ local function updateMovement(deltaTime)
 			info.Target = randomPointInZone(Config.Zones[info.Zone])
 		end
 
-		-- Small hop while walking
-		local hop = 0
+		-- Small hop and waddle while walking
+		local hop, pitch, roll = 0, 0, 0
 		if info.Target then
-			hop = math.abs(math.sin(now * info.Speed * 0.9)) * 0.35 * info.Size
+			local step = now * info.Speed * 0.9
+			hop = math.abs(math.sin(step)) * 0.35 * info.Size
+			pitch = math.sin(step * 2) * 0.05
+			roll = math.sin(step) * 0.06
 		end
-		info.Body.CFrame = CFrame.new(info.Position + Vector3.new(0, info.GroundOffset + hop, 0)) * CFrame.Angles(0, info.Heading, 0)
+		info.Body.CFrame = CFrame.new(info.Position + Vector3.new(0, info.GroundOffset + hop, 0)) * CFrame.Angles(0, info.Heading, 0) * CFrame.Angles(pitch, 0, roll)
 	end
 end
 
@@ -750,7 +923,7 @@ function AnimalSpawner.start()
 end
 
 return AnimalSpawner
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0009"><Properties><string name="Name">Remotes</string><ProtectedString name="Source"><![CDATA[-- Remotes (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0010"><Properties><string name="Name">Remotes</string><ProtectedString name="Source"><![CDATA[-- Remotes (ModuleScript)
 -- Location: ServerScriptService > Server > Remotes
 -- Creates the RemoteEvents the client and server talk through
 -- (in ReplicatedStorage > Remotes), plus a notify() helper.
@@ -791,7 +964,7 @@ function Remotes.notify(player, text, kind)
 end
 
 return Remotes
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0010"><Properties><string name="Name">PlayerData</string><ProtectedString name="Source"><![CDATA[-- PlayerData (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0011"><Properties><string name="Name">PlayerData</string><ProtectedString name="Source"><![CDATA[-- PlayerData (ModuleScript)
 -- Location: ServerScriptService > Server > PlayerData
 -- Loads and saves each player's progress with DataStores and mirrors it onto
 -- Player attributes, which the client UI reads.
@@ -974,7 +1147,7 @@ function PlayerData.start()
 end
 
 return PlayerData
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0011"><Properties><string name="Name">BaseManager</string><ProtectedString name="Source"><![CDATA[-- BaseManager (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0012"><Properties><string name="Name">BaseManager</string><ProtectedString name="Source"><![CDATA[-- BaseManager (ModuleScript)
 -- Location: ServerScriptService > Server > BaseManager
 -- Gives every player a personal base (lodge) with a drop-off pad and display
 -- pedestals, handles dropping off carried animals, and pays passive income.
@@ -1267,7 +1440,7 @@ function BaseManager.start()
 end
 
 return BaseManager
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0012"><Properties><string name="Name">RifleService</string><ProtectedString name="Source"><![CDATA[-- RifleService (ModuleScript)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0013"><Properties><string name="Name">RifleService</string><ProtectedString name="Source"><![CDATA[-- RifleService (ModuleScript)
 -- Location: ServerScriptService > Server > RifleService
 -- Gives players their rifle, checks every shot on the server (never trust the
 -- client), collects animals, and sells rifle upgrades.
@@ -1280,6 +1453,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ga
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local AnimalSpawner = require(script.Parent:WaitForChild("AnimalSpawner"))
 local Remotes = require(script.Parent:WaitForChild("Remotes"))
+local ModelLibrary = require(script.Parent:WaitForChild("ModelLibrary"))
 
 local RifleService = {}
 
@@ -1302,6 +1476,39 @@ local function weldedPart(tool, handle, name, size, offset, color, material)
 	return part
 end
 
+-- Rifle made from an imported 3D model. The Handle is an invisible part in the
+-- hand, and "Barrel" an invisible part whose front marks the muzzle (the client
+-- draws the bullet trail from there). Returns false if it wasn't imported.
+local function buildMeshRifle(tool, info)
+	local mesh, turn, size = ModelLibrary.get("Rifle" .. info.Level, info.ModelLength)
+	if not mesh then
+		return false
+	end
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.3, 0.3, 0.3)
+	handle.Transparency = 1
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.CFrame = CFrame.new()
+	handle.Parent = tool
+
+	local center = CFrame.new(-size * info.Grip)
+	mesh.Name = "Mesh"
+	mesh.CFrame = center * turn
+	mesh.Anchored = false
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = handle
+	weld.Part1 = mesh
+	weld.Parent = mesh
+	mesh.Parent = tool
+
+	local barrel = weldedPart(tool, handle, "Barrel", Vector3.new(0.1, 0.1, 0.2),
+		center * CFrame.new(0, size.Y * info.MuzzleY, -size.Z / 2 + 0.1), info.Color, Enum.Material.Metal)
+	barrel.Transparency = 1
+	return true
+end
+
 local function buildRifle(level)
 	local info = Config.Rifles[level]
 	local tool = Instance.new("Tool")
@@ -1310,6 +1517,13 @@ local function buildRifle(level)
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
 	tool:SetAttribute("Level", level)
+	-- Hold it a little in front of the hand. If it looks wrong on your
+	-- character, tweak these numbers.
+	tool.Grip = CFrame.new(0, -0.3, 0.4)
+	if buildMeshRifle(tool, info) then
+		tool.Grip = CFrame.new()
+		return tool
+	end
 
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
@@ -1324,9 +1538,6 @@ local function buildRifle(level)
 	weldedPart(tool, handle, "Barrel", Vector3.new(0.25, 0.25, 3), CFrame.new(0, 0.2, -2.2), info.Color, Enum.Material.Metal)
 	weldedPart(tool, handle, "Scope", Vector3.new(0.3, 0.3, 1), CFrame.new(0, 0.55, -0.6), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
 
-	-- Hold it a little in front of the hand. If it looks wrong on your
-	-- character, tweak these numbers.
-	tool.Grip = CFrame.new(0, -0.3, 0.4)
 	return tool
 end
 
@@ -1459,7 +1670,7 @@ function RifleService.start()
 end
 
 return RifleService
-]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX0018"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0017"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0015"><Properties><string name="Name">RifleClient</string><ProtectedString name="Source"><![CDATA[-- RifleClient (LocalScript)
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX0019"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX0018"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0016"><Properties><string name="Name">RifleClient</string><ProtectedString name="Source"><![CDATA[-- RifleClient (LocalScript)
 -- Location: StarterPlayer > StarterPlayerScripts > RifleClient
 -- Aiming and shooting on the player's device:
 --   * Click / tap an animal to shoot it.
@@ -1750,7 +1961,7 @@ player:GetAttributeChangedSignal("RifleLevel"):Connect(function()
 		updateLock(model)
 	end
 end)
-]]></ProtectedString></Properties></Item><Item class="LocalScript" referent="RBX0016"><Properties><string name="Name">HUD</string><ProtectedString name="Source"><![CDATA[-- HUD (LocalScript)
+]]></ProtectedString></Properties></Item><Item class="LocalScript" referent="RBX0017"><Properties><string name="Name">HUD</string><ProtectedString name="Source"><![CDATA[-- HUD (LocalScript)
 -- Location: StarterPlayer > StarterPlayerScripts > HUD
 -- Coin counter, bag/rifle status, Shop, Collection, messages, the rarity
 -- reveal card and a marker pointing to your lodge. Built entirely from code.

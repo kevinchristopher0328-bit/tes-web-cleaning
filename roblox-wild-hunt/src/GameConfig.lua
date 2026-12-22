@@ -65,11 +65,11 @@ Config.BasePlots = {         -- one personal base per player (so max 6 players p
 -- fraction of the model's size from its centre (Y: up is positive, Z: towards the stock is positive).
 -- MuzzleY = height of the barrel, as the same kind of fraction (the bullet trail starts there).
 Config.Rifles = {
-	{ Level = 1, Name = "Rusty Rifle",  Price = 0,      Range = 160, Cooldown = 1.0, Color = Color3.fromRGB(120, 120, 120), ModelLength = 4.6, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
-	{ Level = 2, Name = "Ranger Rifle", Price = 300,    Range = 200, Cooldown = 0.9, Color = Color3.fromRGB(70, 155, 255), ModelLength = 4.8, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
-	{ Level = 3, Name = "Hunter Rifle", Price = 3000,   Range = 240, Cooldown = 0.8, Color = Color3.fromRGB(185, 95, 255), ModelLength = 5, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
-	{ Level = 4, Name = "Golden Rifle", Price = 30000,  Range = 280, Cooldown = 0.7, Color = Color3.fromRGB(255, 190, 40), ModelLength = 5.2, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
-	{ Level = 5, Name = "Mythic Rifle", Price = 250000, Range = 320, Cooldown = 0.6, Color = Color3.fromRGB(255, 60, 125), ModelLength = 5.4, Grip = Vector3.new(0, -0.2, 0.2), MuzzleY = 0.2 },
+	{ Level = 1, Name = "Rusty Rifle",  Price = 0,      Range = 160, Cooldown = 1.0, Color = Color3.fromRGB(120, 120, 120), ModelLength = 4.6, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 2, Name = "Ranger Rifle", Price = 300,    Range = 200, Cooldown = 0.9, Color = Color3.fromRGB(70, 155, 255), ModelLength = 4.8, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 3, Name = "Hunter Rifle", Price = 3000,   Range = 240, Cooldown = 0.8, Color = Color3.fromRGB(185, 95, 255), ModelLength = 5, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 4, Name = "Golden Rifle", Price = 30000,  Range = 280, Cooldown = 0.7, Color = Color3.fromRGB(255, 190, 40), ModelLength = 5.2, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
+	{ Level = 5, Name = "Mythic Rifle", Price = 250000, Range = 320, Cooldown = 0.6, Color = Color3.fromRGB(255, 60, 125), ModelLength = 5.4, Grip = Vector3.new(0, -0.1, 0.2), MuzzleY = 0.12 },
 }
 
 -- Picks a random rarity using the weights above.
